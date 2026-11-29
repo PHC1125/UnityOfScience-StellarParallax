@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A star shifts only if Earth moves</title>
+<meta name="description" content="The second rung triangulates nearby stars against farther ones, using Earth’s orbit as the base. No shift can mean two things: Earth is still, or the stars are too far for your angles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.25rem);
+  --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+  --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+  --color-bg: #f4efe6; --color-surface: #fbf7f0; --color-ink: #1c1914;
+  --color-muted: #5e574c; --color-line: #d8cfc0; --color-accent: #8c3a22;
+  --color-accent-deep: #5c2416; --color-leaf: #2f4a3c;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", "Helvetica Neue", sans-serif;
+  --content: 1080px; --radius: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body {
+  min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base);
+  line-height: 1.6; color: var(--color-ink); background:
+  radial-gradient(ellipse at 10% -10%, #efe2cc 0%, transparent 42%), var(--color-bg);
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; font-weight: 560; }
+p, li { text-wrap: pretty; }
+a { color: var(--color-accent-deep); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.wrap { width: min(var(--content), calc(100% - 2rem)); margin-inline: auto; }
+header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--color-bg) 88%, white); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
+header.top nav { display: flex; gap: var(--space-4); align-items: center; min-height: 3.25rem; overflow-x: auto; font-size: var(--text-sm); }
+header.top a { text-decoration: none; color: var(--color-muted); white-space: nowrap; }
+header.top a:hover { color: var(--color-ink); }
+header.top .mark { font-family: var(--font-display); color: var(--color-ink); margin-right: auto; }
+.hero { padding: var(--space-16) 0 var(--space-12); display: grid; gap: var(--space-8); }
+@media (min-width: 860px) { .hero { grid-template-columns: 1.15fr 0.85fr; align-items: end; } }
+.kicker { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent); font-weight: 600; }
+h1 { font-size: var(--text-2xl); max-width: 18ch; }
+.lede { color: var(--color-muted); max-width: 42rem; margin-top: var(--space-4); }
+.quote { border-left: 3px solid var(--color-accent); padding: var(--space-2) 0 var(--space-2) var(--space-5); font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.35; }
+.cite { display: block; margin-top: var(--space-3); font-family: var(--font-body); font-size: var(--text-xs); color: var(--color-muted); }
+section { padding: var(--space-12) 0; border-top: 1px solid var(--color-line); }
+h2 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
+.grid-3 { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+@media (min-width: 800px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: var(--space-5); }
+.card h3 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+.card p, .note { color: var(--color-muted); font-size: var(--text-sm); }
+.num { font-family: var(--font-display); color: var(--color-accent); font-size: var(--text-sm); }
+.actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+.choice, .peel-btn, .item, .check {
+  border: 1px solid var(--color-ink); border-radius: 999px; padding: 0.55rem 1rem;
+  background: transparent; color: var(--color-ink); font-size: var(--text-sm); text-align: left;
+}
+.peel-btn { background: var(--color-ink); color: #fbf7f0; border-radius: 999px; }
+.choice[aria-pressed="true"], .check[aria-pressed="true"] { background: var(--color-leaf); color: #f6efe4; border-color: var(--color-leaf); }
+.item { display: block; width: 100%; border-radius: 12px; background: var(--color-surface); margin-bottom: var(--space-2); }
+.item.good { border-color: var(--color-leaf); background: #e7efe8; }
+.item.bad { border-color: var(--color-accent); background: #f6e6df; }
+.verdict, .qchip { margin-top: var(--space-3); padding: var(--space-4); border-radius: var(--radius); background: #efe4d4; font-size: var(--text-sm); }
+.lab { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+@media (min-width: 860px) { .lab { grid-template-columns: 1fr 1fr; } }
+.stat { font-family: var(--font-display); font-size: var(--text-xl); }
+.meter { height: 8px; background: var(--color-line); border-radius: 99px; margin-top: var(--space-4); overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; background: var(--color-leaf); }
+.checks { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.check { border-radius: 12px; width: 100%; background: var(--color-surface); }
+footer { padding: var(--space-10) 0 var(--space-16); color: var(--color-muted); font-size: var(--text-sm); }
+.index-list { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.index-list a.row {
+  display: grid; gap: 0.2rem; text-decoration: none; color: inherit;
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); padding: var(--space-4) var(--space-5);
+}
+.index-list a.row:hover { border-color: var(--color-accent); }
+.index-list .who { font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top"><nav class="wrap">
+  <a class="mark" href="#top">Chapter 6</a>
+  <a href="#read">The idea</a>
+  <a href="#try">Try it</a>
+  <a href="https://PHC1125.github.io/UnityOfScience-Index/">All ideas</a>
+</nav></header>
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">Chapter 6, distances to stars · Thea</p>
+      <h1>A star shifts only if Earth moves</h1>
+      <p class="lede">The second rung triangulates nearby stars against farther ones, using Earth’s orbit as the base. No shift can mean two things: Earth is still, or the stars are too far for your angles.</p>
+    </div>
+    <blockquote class="quote">Bradley did, however, in 1729 discover aberration... pretty well proved to almost everyone’s satisfaction that the earth moved with respect to the stars.<span class="cite">Shapiro, Chapter 6, section 6.3</span></blockquote>
+  </div>
+  <section id="read">
+    <div class="wrap">
+      <h2>Parallax, parsec, and a century of null results</h2>
+      <p>Parallax is an apparent change in direction when you look from two places. For stars, the two places are opposite ends of Earth’s orbit, judged against background stars. Brightness is a bad guide to which stars are near, because stars are not equally luminous. Bradley in 1729, accurate to about 10 arcseconds, found no stellar parallax. He did find aberration: the direction of starlight depends on Earth’s velocity, like walking in rain. That already argued that Earth moves. Bessel in 1836 measured about 0.3 arcseconds for 61 Cygni. A parsec is the distance at which one astronomical unit subtends one arcsecond. Note the factor of two: the definition uses the radius, the measurement uses the diameter. From the ground, twinkling limits reliable parallax to about 100 parsecs. Gaia pushes that toward 10,000. Hipparcos disagreed with VLBI on the Pleiades. Gaia agreed with VLBI. Shapiro’s moral: the route is often crooked, and a famous result can be wrong.</p>
+      <div class="grid-3"><article class="card"><p class="num">01</p><h3>A null is ambiguous</h3><p>No parallax does not prove a fixed Earth. It may only prove that your angles are too coarse.</p></article><article class="card"><p class="num">02</p><h3>Aberration got there first</h3><p>The rain analogy is his way of saying Earth’s motion was already in the light, before Bessel’s parallax.</p></article><article class="card"><p class="num">03</p><h3>Do not trust one spacecraft</h3><p>Hipparcos versus VLBI versus Gaia is in the chapter so you do not treat a method as self-certifying.</p></article></div>
+    </div>
+  </section>
+  
+        <section id="try">
+          <div class="wrap">
+            <h2>Sort the moves</h2>
+            <p>Sort what parallax can show from what people often think it shows.</p>
+            <p class="note" id="sort-score">0 sorted. Tap a line, then choose.</p>
+            <div class="lab"><div id="pool"></div><div><div class="actions" id="sort-actions" hidden>
+              <button class="choice" type="button" data-kind="fact">Stops at a fact or label</button>
+              <button class="choice" type="button" data-kind="probe">Presses the evidence</button>
+            </div></div></div>
+          </div>
+        </section>
+</main>
+<footer><div class="wrap"><p>Reading of Chapter 6, section 6.3, for Thea’s signup. This page is a reading aid. It does not replace the chapter.</p></div></footer>
+<script>
+function bootSort(items) {
+  const pool = document.getElementById("pool");
+  const score = document.getElementById("sort-score");
+  const actions = document.getElementById("sort-actions");
+  let selected = null, done = 0;
+  items.forEach((item, i) => {
+    const b = document.createElement("button");
+    b.className = "item"; b.type = "button"; b.textContent = item.text;
+    b.addEventListener("click", () => {
+      if (item.placed) return;
+      selected = i;
+      pool.querySelectorAll(".item").forEach(x => x.style.outline = "");
+      b.style.outline = "2px solid #1c1914";
+      actions.hidden = false;
+    });
+    pool.appendChild(b); item.el = b;
+  });
+  actions.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || selected == null) return;
+    const item = items[selected];
+    if (item.placed) return;
+    item.placed = true;
+    const ok = btn.dataset.kind === item.kind;
+    item.el.classList.add(ok ? "good" : "bad");
+    item.el.disabled = true;
+    const note = document.createElement("p");
+    note.className = "note";
+    note.textContent = (ok ? "Yes. " : "Not quite. ") + item.why;
+    item.el.after(note);
+    done += 1;
+    score.textContent = done + " of " + items.length + " sorted.";
+    selected = null;
+    if (done === items.length) actions.hidden = true;
+  });
+}
+function bootChecks(probes, notes) {
+  const box = document.getElementById("checks");
+  const meter = document.getElementById("meter");
+  const note = document.getElementById("probe-note");
+  let ticked = 0;
+  probes.forEach(text => {
+    const b = document.createElement("button");
+    b.className = "check"; b.type = "button"; b.setAttribute("aria-pressed", "false"); b.textContent = text;
+    b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", String(!on));
+      ticked += on ? -1 : 1;
+      meter.style.width = (ticked / probes.length * 100) + "%";
+      note.textContent = notes[Math.max(0, ticked - 1)] || notes[0];
+    });
+    box.appendChild(b);
+  });
+}
+function bootChoices(options) {
+  const box = document.getElementById("choices");
+  const verdict = document.getElementById("verdict");
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "choice"; b.type = "button"; b.textContent = opt.t;
+    b.addEventListener("click", () => {
+      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      verdict.hidden = false;
+      verdict.textContent = opt.why;
+    });
+    box.appendChild(b);
+  });
+}
+function bootPeel(layers) {
+  let peel = 0, openQ = 1;
+  const spawned = document.getElementById("spawned");
+  const note = document.getElementById("layer-note");
+  const count = document.getElementById("qcount");
+  function render() { count.textContent = "Open questions: " + openQ; }
+  document.getElementById("peel").addEventListener("click", () => {
+    if (peel >= layers.length) {
+      note.textContent = layers[layers.length - 1].close || "The last answer still leaves a question.";
+      openQ += 1; render(); return;
+    }
+    const layer = layers[peel];
+    note.textContent = layer.note;
+    layer.spawn.forEach(text => {
+      const d = document.createElement("div");
+      d.className = "qchip"; d.textContent = text; spawned.prepend(d);
+    });
+    openQ += Math.max(0, layer.spawn.length - 1);
+    peel += 1; render();
+  });
+  document.getElementById("reset-onion").addEventListener("click", () => {
+    peel = 0; openQ = 1; spawned.innerHTML = "";
+    note.textContent = layers[0].start || "Start with the question the chapter actually poses.";
+    render();
+  });
+}
+bootSort([{"text": "A brighter star is always the nearer star.", "kind": "fact", "why": "He says this rule of thumb fails because luminosities differ."}, {"text": "A repeatable yearly shift against distant stars is hard to square with a fixed Earth.", "kind": "probe", "why": "That is why a positive parallax was treated as strong evidence that Earth orbits the Sun."}, {"text": "One parsec uses Earth\u2019s orbital diameter in the definition.", "kind": "fact", "why": "The definition uses the radius. The measurement often uses the diameter. He flags the factor of two."}, {"text": "If Hipparcos and VLBI disagree, check a third method before you pick a favorite.", "kind": "probe", "why": "Gaia agreeing with VLBI on the Pleiades is his example that discord is informative."}]);</script>
+</body></html>
